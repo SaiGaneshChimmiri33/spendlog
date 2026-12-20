@@ -49,7 +49,7 @@ alter table public.financial_records enable row level security;
 
 revoke all on public.profiles, public.workspaces, public.workspace_members, public.financial_records from anon, authenticated;
 grant select, insert, update on public.profiles to authenticated;
-grant select, insert, update, delete on public.workspaces to authenticated;
+grant select, update, delete on public.workspaces to authenticated;
 grant select, delete on public.workspace_members to authenticated;
 grant select, insert, update, delete on public.financial_records to authenticated;
 
