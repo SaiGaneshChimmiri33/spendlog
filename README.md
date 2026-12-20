@@ -53,3 +53,25 @@ No open-source license has been added. All rights are reserved by the repository
 The repository includes responsive `login.html` and `signup.html` front-end previews, linked from the main dashboard. They do not authenticate users or create accounts yet. The forms intentionally do not save or transmit credentials.
 
 Before enabling real accounts, connect a trusted authentication provider and backend, configure secure sessions and access controls, and migrate financial records from browser-only storage to per-user cloud storage. Never store plaintext passwords or treat client-side form validation as authentication.
+
+## Supabase authentication foundation
+
+SpendLog now includes a Supabase browser-auth integration scaffold and an initial PostgreSQL schema:
+
+- `login.html` and `signup.html` use Supabase Auth when configured.
+- `supabase-config.example.js` is a template; copy it to `supabase-config.js` and add your project URL plus the browser-safe publishable/anon key.
+- `supabase/schema.sql` creates profiles, personal/business workspaces, workspace memberships, and a generic financial-record envelope with Row Level Security (RLS).
+- The schema grants access only to authenticated users and scopes records to workspace membership. Review and test policies before storing real financial data.
+
+### One-time setup required
+
+1. Create a Supabase project at https://supabase.com/dashboard.
+2. In Project Settings → API, copy the Project URL and the **publishable** key (or legacy anon key). Never use a secret/service-role key in browser code.
+3. In the repository root, create `supabase-config.js` by copying `supabase-config.example.js`; fill in the two values. Do not commit this real config file to a public repository.
+4. In Supabase → SQL Editor, run the complete `supabase/schema.sql` file.
+5. In Supabase → Authentication → URL Configuration, set the Site URL to your deployed SpendLog URL and add that URL plus `/login.html` to allowed redirect URLs.
+6. Deploy the updated site and test email confirmation, login, logout/session persistence, and RLS isolation using two separate test accounts.
+
+### Important current limitation
+
+This is an authentication and database foundation, **not yet a complete cloud migration**. The existing dashboard still reads and writes its original browser-local data. It does not yet sync those records to Supabase, and signing in does not automatically transfer local records. Do not treat the app as production-ready or store sensitive financial records until the data layer is migrated, RLS tests pass, and backups are verified. Never publish `supabase-config.js` or any secret key.
