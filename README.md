@@ -47,3 +47,9 @@ spendlog/
 ## License
 
 No open-source license has been added. All rights are reserved by the repository owner unless a separate license is added.
+
+## Login and signup pages
+
+The repository includes responsive `login.html` and `signup.html` front-end previews, linked from the main dashboard. They do not authenticate users or create accounts yet. The forms intentionally do not save or transmit credentials.
+
+Before enabling real accounts, connect a trusted authentication provider and backend, configure secure sessions and access controls, and migrate financial records from browser-only storage to per-user cloud storage. Never store plaintext passwords or treat client-side form validation as authentication.
