@@ -50,7 +50,7 @@ alter table public.financial_records enable row level security;
 revoke all on public.profiles, public.workspaces, public.workspace_members, public.financial_records from anon, authenticated;
 grant select, insert, update on public.profiles to authenticated;
 grant select, insert, update, delete on public.workspaces to authenticated;
-grant select, insert, delete on public.workspace_members to authenticated;
+grant select, delete on public.workspace_members to authenticated;
 grant select, insert, update, delete on public.financial_records to authenticated;
 
 drop policy if exists "profile_read_self" on public.profiles;
@@ -128,3 +128,36 @@ $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
 for each row execute procedure public.handle_new_user();
+
+-- Create a workspace and its owner membership atomically. The browser cannot
+-- assign itself membership in somebody else's workspace.
+create or replace function public.create_workspace(p_name text, p_workspace_type text)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  new_workspace_id uuid;
+  caller_id uuid := auth.uid();
+begin
+  if caller_id is null then
+    raise exception 'Authentication required';
+  end if;
+  if length(trim(coalesce(p_name, ''))) = 0 then
+    raise exception 'Workspace name is required';
+  end if;
+  if p_workspace_type not in ('personal', 'business') then
+    raise exception 'Invalid workspace type';
+  end if;
+  insert into public.workspaces (name, workspace_type, created_by)
+  values (trim(p_name), p_workspace_type, caller_id)
+  returning id into new_workspace_id;
+  insert into public.workspace_members (workspace_id, user_id, role)
+  values (new_workspace_id, caller_id, 'owner');
+  return new_workspace_id;
+end;
+$$;
+
+revoke all on function public.create_workspace(text, text) from public, anon;
+grant execute on function public.create_workspace(text, text) to authenticated;
