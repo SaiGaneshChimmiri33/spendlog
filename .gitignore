@@ -13,3 +13,6 @@ Thumbs.db
 *.log
 tmp/
 temp/
+
+# Local Supabase browser configuration (contains project URL/key)
+supabase-config.js
